@@ -4424,11 +4424,20 @@ const res_nip96 = (event: NostrEvent): [string, string[][]] => {
 const res_adokare = (event: NostrEvent): [string, string[][]] => {
 	let content: string;
 	let tags: string[][];
-	//const url2023_1 = 'https://adventar.org/calendars/8794';
-	//const url2023_2 = 'https://adventar.org/calendars/8880';
-	const url2024 = 'https://adventar.org/calendars/10004';
-	content = `${url2024}`;
-	tags = [...getTagsReply(event), ['r', url2024]];
+	const date = new Date();
+	date.setHours(date.getHours() + 9); //JST
+	const [year, month, day, hour, minutes, seconds, week] = [
+		date.getFullYear(),
+		date.getMonth() + 1,
+		date.getDate(),
+		date.getHours(),
+		date.getMinutes(),
+		date.getSeconds(),
+		'日月火水木金土'.at(date.getDay())
+	];
+	const url = `https://adventar.org/calendars?year=${year}&query=Nostr`;
+	content = `${url}`;
+	tags = [...getTagsReply(event), ['r', url]];
 	return [content, tags];
 };
 
