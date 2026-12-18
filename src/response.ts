@@ -4968,7 +4968,8 @@ const res_unyupic = (event: NostrEvent, mode: Mode, regstr: RegExp): [string, st
 		'note1mt5mt5kc0tcr0umc8eu5smatnakejrx4yvfzje4qr9gjhuvt0s0s6aq6cu',
 		'note1mv25p52j0g3kznvgh48e6yhc0q8l6upzfyflgy408tw6lc7u4yjq8nfv6y',
 		'note1wgpmpnvl8ehk5kgz9ygtfzmsgt7qy9fm2gdl6dupy37ac9gz5kxqshrh7g',
-		'note1nafq5vayp5v2f040pa0g9p0dlvr39lm4vyn0ct3vxjwwe95t7wfqkawhya'
+		'note1nafq5vayp5v2f040pa0g9p0dlvr39lm4vyn0ct3vxjwwe95t7wfqkawhya',
+		'note178cst83wvl5pelgke4dez8fxl0vxcsdtg9c99dd8a2zc02kr85xqg224hr'
 	];
 	let note: string;
 	if (isNaN(no)) {
