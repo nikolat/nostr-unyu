@@ -347,7 +347,7 @@ const getResmap = (
 			mode: Mode,
 			regstr: RegExp,
 			signer: Signer
-		) => Promise<[string, string[][]]> | [string, string[][]] | null
+		) => Promise<[string, string[][]] | null> | [string, string[][]] | null
 	][] = [
 		[/プロフィールzapテスト$/i, res_profilezaptest],
 		[/zapテスト$/i, res_zaptest],
@@ -517,7 +517,9 @@ const getResmap = (
 		[/ライトニング|フリー?マ|Zap|ビットコイン|⚡/iu, res_bitcoin],
 		[/(🫂|🤗)/u, res_hug],
 		[/[💋💕]/u, res_chu],
-		[/(？|\?)$/, res_hatena]
+		[/(？|\?)$/, res_hatena],
+		[/(^|\s+)(うにゅう、|うにゅう[くさた]ん、|うにゅう[ちに]ゃん、)([^、])$/iu, res_unyumemo_get],
+		[/(めも|メモ)\s?([^\s])?([^\s])$/u, res_unyumemo_set]
 	];
 	switch (mode) {
 		case Mode.Normal:
@@ -1104,6 +1106,33 @@ const setShogiData = async (signer: Signer, data: Shogi): Promise<void> => {
 		kind: 30078,
 		tags: [['d', 'shogi']],
 		content: JSON.stringify(data),
+		created_at: Math.floor(Date.now() / 1000)
+	};
+	const event: VerifiedEvent = await signer.signEvent(eventTemplate);
+	await wRelay.publish(event);
+	wRelay.close();
+};
+
+const getUnyuMemo = async (pubkey: string, key: string): Promise<string | undefined> => {
+	const event: NostrEvent | undefined = await getEvent(shogiRelay, [
+		{
+			kinds: [30078],
+			authors: [pubkey],
+			'#d': [`unyu-memo-${key}`]
+		}
+	]);
+	if (event === undefined) {
+		return undefined;
+	}
+	return event.content;
+};
+
+const setUnyuMemo = async (signer: Signer, key: string, value: string): Promise<void> => {
+	const wRelay = await Relay.connect(shogiRelay);
+	const eventTemplate: EventTemplate = {
+		kind: 30078,
+		tags: [['d', `unyu-memo-${key}`]],
+		content: value,
 		created_at: Math.floor(Date.now() / 1000)
 	};
 	const event: VerifiedEvent = await signer.signEvent(eventTemplate);
@@ -4224,6 +4253,40 @@ const res_grok = async (
 	const content: string = `nostr:${npub_grok} ${text}`;
 	const tags: string[][] = [...getTagsReply(event), ['p', hex_grok]];
 	return [content, tags];
+};
+
+const res_unyumemo_get = async (
+	event: NostrEvent,
+	mode: Mode,
+	regstr: RegExp,
+	signer: Signer
+): Promise<[string, string[][]] | null> => {
+	const match = event.content.match(regstr);
+	if (match === null) {
+		throw new Error();
+	}
+	const key = match[3];
+	const value: string | undefined = await getUnyuMemo(await signer.getPublicKey(), key);
+	if (value !== undefined) {
+		return [value, getTagsReply(event)];
+	}
+	return null;
+};
+
+const res_unyumemo_set = async (
+	event: NostrEvent,
+	mode: Mode,
+	regstr: RegExp,
+	signer: Signer
+): Promise<[string, string[][]] | null> => {
+	const match = event.content.match(regstr);
+	if (match === null) {
+		throw new Error();
+	}
+	const key = match[2];
+	const value = match[3];
+	await setUnyuMemo(signer, key, value);
+	return ['覚えたで', getTagsReply(event)];
 };
 
 const res_markov_quiz = (event: NostrEvent): [string, string[][]] => {
