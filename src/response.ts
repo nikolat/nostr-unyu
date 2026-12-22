@@ -354,6 +354,7 @@ const getResmap = (
 		[/^\\s\[(\d+)\]$/, res_surfacetest],
 		[/update\srelay/, res_relayupdate],
 		[/(めも|メモ)\s([^\s]+)\s([^\s]+)$/u, res_unyumemo_set],
+		[/(めも|メモ)(一覧|リスト)$/u, res_unyumemo_list],
 		[/おはよ/, res_ohayo],
 		[/将棋*.対局/, res_shogi_start],
 		[/盤面/, res_shogi_banmen],
@@ -414,7 +415,7 @@ const getResmap = (
 		[/(ブクマ|ブックマーク)して/, res_bukuma],
 		[/(おすすめ|オススメ).*(音楽|曲)$/u, res_osusume_music],
 		[/(おすすめ|オススメ).*(suno)$/iu, res_osusume_suno],
-//		[/youtu\.be\/.+$/u, res_youtube],
+		//		[/youtu\.be\/.+$/u, res_youtube],
 		[/\d+\.\d%$/u, res_percent],
 		[/(なんてどう？|がおすすめ|がいいな|がいいと思う|はどうかな)$/, res_nantedou],
 		[/馬券|予想して/, res_keiba],
@@ -468,7 +469,7 @@ const getResmap = (
 		[/(じゃんけん|ジャンケン|淀川(さん)?)(を?呼んで|どこ).?$/u, res_janken],
 		[/(しりとり|しりとリレー)(を?呼んで|どこ).?$/u, res_shiritoridoko],
 		[/削除.*(を?呼んで|どこ).?$/iu, res_deletion_tool],
-//		[/(status|ステータス).*(を?呼んで|どこ).?$/iu, res_status],
+		//		[/(status|ステータス).*(を?呼んで|どこ).?$/iu, res_status],
 		[/(flappy|フラッピー|ふらっぴー)(を?呼んで|どこ).?$/iu, res_flappy],
 		[/天和ガチャ(を?呼んで|どこ).?$/iu, res_tenhogacha],
 		[/やぶみ(ちゃ)?ん?(を?呼んで|どこ).?$/u, res_yabumin],
@@ -1128,6 +1129,28 @@ const getUnyuMemo = async (pubkey: string, key: string): Promise<string | undefi
 		return undefined;
 	}
 	return event.content;
+};
+
+const getUnyuMemoList = async (pubkey: string): Promise<Map<string, string>> => {
+	const list: Map<string, string> = new Map<string, string>();
+	await getEvents(
+		shogiRelay,
+		[
+			{
+				kinds: [30078],
+				authors: [pubkey]
+			}
+		],
+		(event: NostrEvent) => {
+			const d: string | undefined = event.tags.find((tag) => tag[0] === 'd')?.at(0);
+			if (d !== undefined && d.startsWith('unyu-memo-')) {
+				const key: string = d.replace(/^unyu-memo-/, '');
+				const value: string = event.content;
+				list.set(key, value);
+			}
+		}
+	);
+	return list;
 };
 
 const setUnyuMemo = async (signer: Signer, key: string, value: string): Promise<void> => {
@@ -4290,6 +4313,21 @@ const res_unyumemo_set = async (
 	const value = match[3];
 	await setUnyuMemo(signer, key, value);
 	return ['覚えたで', getTagsReply(event)];
+};
+
+const res_unyumemo_list = async (
+	event: NostrEvent,
+	mode: Mode,
+	regstr: RegExp,
+	signer: Signer
+): Promise<[string, string[][]] | null> => {
+	const list: Map<string, string> = await getUnyuMemoList(await signer.getPublicKey());
+	const content: string = [
+		'覚えてるのはこんなもんやで',
+		...Array.from(list.keys()).map((key) => `- ${key}`)
+	].join('\n');
+	const tags: string[][] = getTagsReply(event);
+	return [content, tags];
 };
 
 const res_markov_quiz = (event: NostrEvent): [string, string[][]] => {
