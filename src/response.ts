@@ -353,6 +353,7 @@ const getResmap = (
 		[/zapテスト$/i, res_zaptest],
 		[/^\\s\[(\d+)\]$/, res_surfacetest],
 		[/update\srelay/, res_relayupdate],
+		[/(めも|メモ)\s([^\s]+)\s([^\s]+)$/u, res_unyumemo_set],
 		[/おはよ/, res_ohayo],
 		[/将棋*.対局/, res_shogi_start],
 		[/盤面/, res_shogi_banmen],
@@ -518,7 +519,6 @@ const getResmap = (
 		[/(🫂|🤗)/u, res_hug],
 		[/[💋💕]/u, res_chu],
 		[/(？|\?)$/, res_hatena],
-		[/(めも|メモ)\s([^\s]+)\s([^\s]+)$/u, res_unyumemo_set],
 		[/(^|\s+)(うにゅう、|うにゅう[くさた]ん、|うにゅう[ちに]ゃん、)([^、]+)$/iu, res_unyumemo_get]
 	];
 	switch (mode) {
