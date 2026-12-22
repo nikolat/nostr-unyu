@@ -1142,7 +1142,7 @@ const getUnyuMemoList = async (pubkey: string): Promise<Map<string, string>> => 
 			}
 		],
 		(event: NostrEvent) => {
-			const d: string | undefined = event.tags.find((tag) => tag[0] === 'd')?.at(0);
+			const d: string | undefined = event.tags.find((tag) => tag[0] === 'd')?.at(1);
 			if (d !== undefined && d.startsWith('unyu-memo-')) {
 				const key: string = d.replace(/^unyu-memo-/, '');
 				const value: string = event.content;
