@@ -519,7 +519,7 @@ const getResmap = (
 		[/[💋💕]/u, res_chu],
 		[/(？|\?)$/, res_hatena],
 		[/(^|\s+)(うにゅう、|うにゅう[くさた]ん、|うにゅう[ちに]ゃん、)([^、])$/iu, res_unyumemo_get],
-		[/(めも|メモ)\s?([^\s])?([^\s])$/u, res_unyumemo_set]
+		[/(めも|メモ)\s([^\s]+)\s([^\s]+)$/u, res_unyumemo_set]
 	];
 	switch (mode) {
 		case Mode.Normal:
