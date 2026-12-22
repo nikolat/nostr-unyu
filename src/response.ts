@@ -355,6 +355,7 @@ const getResmap = (
 		[/update\srelay/, res_relayupdate],
 		[/(めも|メモ)\s([^\s]+)\s([^\s]+)$/u, res_unyumemo_set],
 		[/(めも|メモ)(一覧|リスト)$/u, res_unyumemo_list],
+		[/(めも|メモ)削除\s([^\s]+)$/u, res_unyumemo_delete],
 		[/おはよ/, res_ohayo],
 		[/将棋*.対局/, res_shogi_start],
 		[/盤面/, res_shogi_banmen],
@@ -1159,6 +1160,22 @@ const setUnyuMemo = async (signer: Signer, key: string, value: string): Promise<
 		kind: 30078,
 		tags: [['d', `unyu-memo-${key}`]],
 		content: value,
+		created_at: Math.floor(Date.now() / 1000)
+	};
+	const event: VerifiedEvent = await signer.signEvent(eventTemplate);
+	await wRelay.publish(event);
+	wRelay.close();
+};
+
+const deleteUnyuMemo = async (signer: Signer, key: string): Promise<void> => {
+	const wRelay = await Relay.connect(shogiRelay);
+	const eventTemplate: EventTemplate = {
+		kind: 5,
+		tags: [
+			['a', `30078:${await signer.getPublicKey()}:unyu-memo-${key}`],
+			['k', '30078']
+		],
+		content: '',
 		created_at: Math.floor(Date.now() / 1000)
 	};
 	const event: VerifiedEvent = await signer.signEvent(eventTemplate);
@@ -4328,6 +4345,21 @@ const res_unyumemo_list = async (
 	].join('\n');
 	const tags: string[][] = getTagsReply(event);
 	return [content, tags];
+};
+
+const res_unyumemo_delete = async (
+	event: NostrEvent,
+	mode: Mode,
+	regstr: RegExp,
+	signer: Signer
+): Promise<[string, string[][]] | null> => {
+	const match = event.content.match(regstr);
+	if (match === null) {
+		throw new Error();
+	}
+	const key = match[2];
+	await deleteUnyuMemo(signer, key);
+	return ['1…2の…ポカン！', getTagsReply(event)];
 };
 
 const res_markov_quiz = (event: NostrEvent): [string, string[][]] => {
