@@ -569,6 +569,9 @@ const mode_reply = async (event: NostrEvent, signer: Signer): Promise<EventTempl
 				return null;
 			}
 			const [content, tags] = res;
+			if (content === '\\-') {
+				continue;
+			}
 			return {
 				content,
 				kind: event.kind,
@@ -4270,7 +4273,7 @@ const res_unyumemo_get = async (
 	if (value !== undefined) {
 		return [value, getTagsReply(event)];
 	}
-	return null;
+	return ['\\-', []];
 };
 
 const res_unyumemo_set = async (
