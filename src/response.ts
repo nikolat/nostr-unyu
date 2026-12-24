@@ -434,6 +434,7 @@ const getResmap = (
 		[/うにみたい/, res_unimitai],
 		[/潜水艦|depth/, res_sensuikan],
 		[/マイニング|キーマイナー/, res_mining],
+		[/^ダメだよ！$/, res_damedayo],
 		[/(びっちゃ|bitchat) [a-z0-9]{2,}$/i, res_bitchat],
 		[/時刻|時報|日時|何時/, res_jihou],
 		[/時給/, res_jikyuu],
@@ -4125,6 +4126,10 @@ const res_mining = (event: NostrEvent): [string, string[][]] => {
 	tags = getTagsReply(event);
 	tags.push(['r', url]);
 	return [content, tags];
+};
+
+const res_damedayo = (event: NostrEvent): [string, string[][]] => {
+	return [any(['あかんらしい', '冗談や', 'あかんか']), getTagsAirrep(event)];
 };
 
 const res_bitchat = (event: NostrEvent): [string, string[][]] => {
